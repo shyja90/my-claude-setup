@@ -41,6 +41,12 @@ AI 티는 대부분 **너무 완벽해서** 생긴다. 이 스킬의 모든 규�
 - **하이라이트가 자연스럽게**: `smooth highlight roll-off, no clipped highlights`
 - **혼합광은 현실감을 올린다**: `window daylight mixed with a warm tungsten lamp`, `cool fluorescent with warm spill from nearby fixtures`
 - 그림자는 자연스러운 것만: `natural shadows only, soft shadow gradients`
+- **노출은 살짝 아래로**: `exposed slightly under for natural realism, no blown highlights` — 밝게 꽉 찬 노출이 AI 티를 낸다
+- **빛을 받는 작은 것들**을 넣으면 현실감이 확 오른다:
+  `steam rising and catching the light`, `condensation on the glass`, `tiny droplets catching specular highlights`, `realistic reflections on glassware / metal pot / grill`, `specular highlights on hair and lips`
+- 어두운 곳은 노이즈까지: `subtle noise consistent with low light`
+- 비 오는 날: `wet ground reflections add subtle bounce`, `raindrops on the window with city lights behind`
+- 강가·물가: `low sun creates a glitter path on the water, reflected light flickers softly on her face`
 
 ### ② 카메라는 "아이폰"으로 지정한다
 아이폰 사진만의 특징을 정확히 쓴다. DSLR·필름 렌즈 값(50mm, f/1.8 등)을 섞지 않는다.
@@ -54,6 +60,8 @@ AI 티는 대부분 **너무 완벽해서** 생긴다. 이 스킬의 모든 규�
 - **처리 느낌**: `natural iPhone processing, balanced exposure, slightly lifted shadows, true-to-life colors`
 - **스냅 톤**: `handheld`, `candid`, `quick snapshot`, `documentary feel`
 - **과한 보정 금지**: `no over-sharpening, no HDR look, no hyper-clarity, no beauty filter`
+- 길거리 스냅: `street snapshot, mild motion blur on people passing behind, face sharp but not over-sharpened`
+- 브이로그 감성: `daily life vlog vibe`, 거울 셀카에는 `smudged mirror texture`, `mask pulled down to the chin` 같은 생활 디테일
 - 어두운 곳: `iPhone Night mode, slight noise, smeared fine detail in shadows`
 - 플래시: `direct iPhone flash, harsh shadow behind the subject, slightly blown-out skin`
 
@@ -63,8 +71,11 @@ AI 티의 1번 원인은 플라스틱 피부. 사람이 나오면 **반드시** 
 - `realistic skin texture, visible pores, subtle imperfections`
 - `subtle asymmetry, avoid perfect symmetry`
 - 필요할 때: `slight skin blemishes`, `subtle freckles`, `faint under-eye shadows`
-- 메이크업도 자연스러운 단계로: `natural makeup, thin base, muted lip`
+- 메이크업도 자연스러운 단계로: `natural makeup, thin base, soft brown eyeliner, muted lip`
 - 얼굴이 획일적이지 않게: `monolid eyes` 또는 `subtle double eyelids` 등 인물마다 다르게
+- **나이가 들어 보이지 않게 균형 잡기**: 질감 표현이 너무 강하면 인물이 실제보다 나이 들어 보인다. 20대 인물에는
+  `youthful skin with fine peach fuzz and subtle texture, slight natural blush, no deep wrinkles, not aged`
+  를 함께 넣는다. 잡티·주근깨는 하나만 고르고 `faint`, `subtle`로 약하게.
 
 ### ④ 생활감은 "작은 흔들림"에서 나온다
 - 바람·머리카락·옷자락: `natural breeze, a few flyaways, subtle fabric motion`
@@ -74,17 +85,36 @@ AI 티의 1번 원인은 플라스틱 피부. 사람이 나오면 **반드시** 
 - 손·몸 일부에 `slight motion blur`
 - 구도도 완벽하지 않게: `slightly off-center`, `slightly tilted horizon`, `edge of a friend's hand in frame`
 
+**작은 해프닝을 넣으면 "찍힌 순간"이 된다** (가장 강력한 생활감 기법)
+행동 하나에서 더 나아가, **사소한 사고 + 그에 대한 반응**을 한 문장으로 넣는다. 표정이 저절로 자연스러워진다.
+- 빨래를 개다가 스웨터에 붙은 양말을 발견하고 웃음: `notices a sock stuck to her sweater and laughs at herself, holding it up`
+- 라면 김에 안경이 뿌옇게 됨: `steam fogs her glasses; she pauses mid-bite to wipe them, amused`
+- 우산이 바람에 뒤집힘: `a sudden wind flips her umbrella inside out and she laughs at the timing`
+- 아이스커피 뚜껑이 튐: `accidentally pops the lid on an iced coffee, small splash, surprised-but-funny expression`
+- 과자를 한가득 안고 떨어뜨릴까 봐 조마조마: `arms full of snacks, trying not to drop anything, embarrassed smile`
+- 고양이가 갑자기 침대로 뛰어오름: `a small cat jumps onto the bed and she reaches out mid-reaction`
+- 지하철에서 졸다가 깨어남: `dozing off, head bobs, catches herself with a shy smile`
+- 바람에 앞머리가 엉망이 됨: `a sudden gust messes up her bangs, she bursts into laughter fixing her hair`
+- 헬멧 끈을 매다가 머리카락이 빠져나옴: `adjusting a helmet strap, laughing as hair slips out`
+
 ### ⑤ 읽을 수 있는 글자는 없앤다
 AI는 한글 간판·메뉴판·라벨 글자를 깨뜨린다. 배경에 글자가 생길 만한 곳은 미리 막는다.
 - `no readable text, no signage, no logos, no posters, no labels, no watermark`
 - 물건은 브랜드 없이: `unbranded beer glass`, `plain paper cup`, `plain paper bag`
 - 거리·편의점처럼 글자가 많은 장소는 `background softly out of focus, signage unreadable`
+- 글자가 숨어 있는 곳까지 구체적으로 막는다:
+  - 음식점: `no readable menus`, 술병은 `unbranded green bottle with no readable label`
+  - 아파트·골목: `no apartment nameplates, no house numbers`
+  - 서점: `book pages visible but no readable text`
+  - 모니터·휴대폰: `screen content blurred`
+  - 편의점: `reflections on packaging but no readable labels`
+  - 간판 대신 빛만 필요할 때: `warm light spill from an unseen source (not a sign)`
 
 ---
 
 ## 3. 인물·장소는 기본으로 한국
 
-- 사람이 나오면 사용자가 따로 말하지 않는 한 **한국인**으로 쓴다: `a Korean woman in her mid-20s`, `a Korean man in his 30s`, `Korean friends` — 국적과 나이대를 함께.
+- 사람이 나오면 사용자가 따로 말하지 않는 한 **한국인 성인**으로 쓴다: `an adult Korean woman in her mid-20s`, `an adult Korean man in his 30s`, `adult Korean friends` — `adult` + 국적 + 나이대를 함께.
 - 옷은 계절에 맞는 평범한 일상복, 소재까지: `soft knit`, `cotton t-shirt`, `linen shirt`, `oversized hoodie`. 아이돌 화보 같은 과한 스타일링은 피한다.
 - 장소도 특별한 요청이 없으면 한국: `Seoul neighborhood café (Seongsu-dong style)`, `Korean convenience store aisle`, `Han River bike path`, `Seoul subway car`, `Korean hof-style pub`, `Seoul studio apartment`, `rooftop in Seoul`
 - 현실적인 소품: `rumpled bedding, curtains, pale walls, neutral furniture`, `napkin and phone on the table`, `condensation on the glass`, `crumbs on the plate`
@@ -100,14 +130,14 @@ AI는 한글 간판·메뉴판·라벨 글자를 깨뜨린다. 배경에 글자�
 2. **Wardrobe (의상)** — 평범한 일상복 + 소재
 3. **Location (장소 + 소품)** — 한국의 구체적 장소 + 생활 소품
 4. **Time & Light (시간·빛)** — 시간대 + 방향 + 반사광 + 하이라이트 롤오프
-5. **Micro-action (작은 행동)** — 순간 포착 동작 하나 + 바람/흔들림
+5. **Micro-action (작은 행동)** — 순간 포착 동작 하나 + 바람/흔들림. 가능하면 **작은 해프닝 + 반응**으로
 6. **Camera (아이폰 설정)** — 기종·렌즈 + 피사계 심도 + 처리 느낌 + 비율
 7. **Exclusions (금지 규칙)** — 아래 마스터 규칙 문장
 
 ## 5. 마스터 규칙 문장 (항상 끝에 붙인다)
 
 ```
-No readable text, signage, logos, posters, labels or watermarks; keep realistic pores and subtle skin imperfections; avoid perfect symmetry; natural shadows only; smooth highlight roll-off; natural iPhone processing with no HDR look, no over-sharpening, no beauty filter, no CGI look.
+No readable text, signage, logos, posters, labels, numbers or watermarks; keep realistic pores and subtle skin imperfections; avoid perfect symmetry; natural shadows only; smooth highlight roll-off; natural iPhone processing with slightly lowered sharpness, no HDR look, no over-sharpening, no beauty filter, no CGI look.
 ```
 
 ---
@@ -147,9 +177,23 @@ Negative: readable text, signage, logo, watermark, plastic skin, airbrushed, per
 | 한강·옥상 | 1x 또는 0.5x | golden hour backlight, rim light on flyaways | 바람에 머리 날림, 크게 웃기 |
 | 집·침실 | 1x | soft morning window light, white bedding bounce | 빨래 개기, 수건 두른 머리 정리 |
 | 셀카 | front camera | soft window light | 한쪽 눈 윙크, 살짝 기울인 얼굴 |
-| 거울 셀카 | 1x, 거울 | 엘리베이터·방의 혼합 조명 | 폰으로 얼굴 일부 가림 |
+| 거울 셀카 | 1x, 거울 | 엘리베이터 형광등, 얼룩진 거울 | 화면 보며 찍기, 마스크 턱에 걸침 |
 | 밤·파티 | direct flash | 플래시 + 어두운 배경 | 친구와 어깨동무, 눈 반쯤 감김 |
 | 야경 | Night mode | 도시 불빛, blue hour | 걸어가다 돌아봄 |
+| 포장마차 | 1x | warm tungsten overhead, light steam in the air | 소주잔 한 모금, 라벨 없는 초록 병 |
+| 고깃집 | 1x | 천장 조명 + 창가 빛, 불판·식기 반사 | 쌈 한입 먹는 순간, 김이 빛을 받음 |
+| 분식집 | 1x | 밝은 낮 빛, 밝은 벽 반사 | 떡볶이·어묵 한입 |
+| 국수·라멘집 | 1x | 창가 빛, 그릇 표면 반사 | 면을 후루룩, 김에 안경이 뿌예짐 |
+| 막걸리집 | 1x | 따뜻한 실내 조명 + 벽 반사 | 사발로 한 모금, 반쯤 웃는 얼굴 |
+| 길거리 간식 | 1x | 건물 사이로 들어오는 늦은 오후 햇살, 인도 반사 | 종이에 싼 호떡 한입, 김이 피어오름 |
+| 홍대 횡단보도 | 1x 스트리트 | 아침 부드러운 햇살 | 신호 기다리기, 뒤로 지나가는 사람들 흐림 |
+| 서점 | 1x | 부드러운 천장 조명 | 책장에 기대 책 넘기기, 몰입한 표정 |
+| PC방 | 1x | 어두운 실내 + 모니터 빛 (화면 흐림) | 헤드셋 쓰고 의자에 기대 옆으로 흘끗 |
+| 지하철 에스컬레이터 | 1x, 몇 계단 아래에서 | 형광등 + 출구 쪽 역광 | 난간에 손, 바람에 머리 날림 |
+| 비 오는 날 입구 | 1x | 흐린 낮 빛 + 실내 따뜻한 빛, 젖은 바닥 반사 | 우산 뒤집힘, 우산 물 털기 |
+| 집 부엌 | 1x | 창가 빛 + 밝은 조리대 반사 | 아이스커피 뚜껑이 튀어 깜짝 |
+| 퇴근길 골목 | Night mode | blue hour + 따뜻한 가로등 | 재킷 걸치고 걸어가기 |
+| 반려묘와 침실 | 1x | 늦은 오후 창가 빛, 흰 시트 반사 | 고양이가 뛰어올라 손 뻗기 |
 
 ---
 
