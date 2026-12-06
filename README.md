@@ -49,7 +49,7 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 | 효과음 | openverse-sfx, earshot(MCP + 스킬) |
 | 디자인 | design-taste-frontend, image-to-code, web-design-guidelines, agent-browser |
 | 목소리 | VoiceStudio 앱 + 스킬 (Mac은 Apple Silicon 전용) |
-| 내가 만든 스킬 | `iphone-photo-prompt` — 이미지 생성 프롬프트를 아이폰으로 찍은 듯한 자연스러운 사진 감성으로 작성 |
+| 내가 만든 스킬 | `iphone-photo-prompt` — AI 티 없는 리얼 사진 프롬프트 작성. 아이폰 감성 / 필름 감성 / 둘 다 중 선택 |
 
 ## 내가 만든 스킬 추가하기
 
