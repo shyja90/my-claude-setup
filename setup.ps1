@@ -33,7 +33,7 @@ function Has($cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
 function Refresh-Path {
   $machine = [Environment]::GetEnvironmentVariable("Path", "Machine")
   $user    = [Environment]::GetEnvironmentVariable("Path", "User")
-  $env:Path = "$machine;$user;$HOME\.local\bin"
+  $env:Path = "$machine;$user;$HOME\.local\bin;C:\pipx\bin"
 }
 
 # 스크립트 블록 실행 → 결과 기록 (외부 명령 종료 코드까지 확인)
@@ -131,6 +131,21 @@ if (-not (Has tesseract) -and (Test-Path "C:\Program Files\Tesseract-OCR\tessera
 }
 
 # pipx + Whisper
+# 사용자 이름에 한글 등 영문이 아닌 글자가 있으면 pipx가 경로를 해석하지 못해 실패한다.
+# → UTF-8 모드를 켜고, pipx 설치 위치를 C:\pipx 로 옮긴다 (영구 설정).
+[Environment]::SetEnvironmentVariable("PYTHONUTF8", "1", "User"); $env:PYTHONUTF8 = "1"
+if ($HOME -match '[^\x00-\x7F]') {
+  Say "사용자 경로에 한글이 있어 pipx 위치를 C:\pipx 로 설정"
+  [Environment]::SetEnvironmentVariable("PIPX_HOME", "C:\pipx", "User")
+  [Environment]::SetEnvironmentVariable("PIPX_BIN_DIR", "C:\pipx\bin", "User")
+  $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+  if ($userPath -notlike "*C:\pipx\bin*") {
+    [Environment]::SetEnvironmentVariable("Path", "$userPath;C:\pipx\bin", "User")
+  }
+  $env:PIPX_HOME = "C:\pipx"; $env:PIPX_BIN_DIR = "C:\pipx\bin"; $env:Path += ";C:\pipx\bin"
+  # 예전 위치에 남은 실패한 설치 흔적 정리
+  Remove-Item "$env:LOCALAPPDATA\pipx\pipx\venvs\openai-whisper" -Recurse -Force -ErrorAction SilentlyContinue
+}
 if (Has whisper) {
   if ($Update) { Run "Whisper 업데이트" { python -m pipx upgrade openai-whisper } }
   else { Skip "Whisper" }
