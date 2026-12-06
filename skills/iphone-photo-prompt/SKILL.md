@@ -202,13 +202,30 @@ Negative: readable text, signage, logo, watermark, plastic skin, airbrushed, per
 사용자가 "필름 감성", "필름 카메라", "레트로 스냅"을 원할 때만 아이폰 대신 쓴다.
 필름 이름과 **특징을 함께** 적어야 진짜처럼 보인다.
 
-- 카메라: `35mm film photo, 50mm lens, f/1.8, handheld candid` (이 모드에서는 배경 흐림 허용)
-- 필름 특징: `subtle natural grain`, `mild halation around highlights`, `gentle vignette`, `smooth tonal transitions`, `no digital sharpening halos`
-- 필름 고르기:
-  - 낮·인물 피부: `Kodak Portra 160 / 400`
-  - 따뜻한 감성 스냅: `Kodak Gold 200`
-  - 시원하고 깨끗한 일상: `Fujifilm Superia 400`, `Fujifilm Pro 400H`
-  - 밤·따뜻한 조명: `Kodak Vision3 500T`, `CineStill 800T`
+- 카메라: `35mm film photograph, shot on a film camera, 50mm lens, f/1.8, handheld candid` (이 모드에서는 배경 흐림 허용)
+
+**필름 질감은 "강하게" 쓴다.** 테스트해 보니 `subtle grain`, `mild halation`처럼 약하게 쓰면 모델이 거의 반영하지 않아, 따뜻한 필터를 씌운 깨끗한 디지털 사진처럼 나왔다. 아래 기본 문장을 그대로 넣는다.
+
+```
+Film look: [필름 이름], clearly visible but natural film grain across the whole frame including the skin and sky, noticeable warm red-orange halation glow around bright highlights and light sources, slightly lifted matte blacks, soft contrast, gentle vignette, slight color shift typical of a film scan, smooth tonal transitions, no digital sharpening halos — it must look like a scanned 35mm negative, not a clean digital photo with a filter.
+```
+
+- 장면에 하이라이트(햇빛 반사, 조명, 물 반짝임, 창문)를 **꼭 하나 이상** 넣는다. 할레이션은 밝은 곳이 있어야 보인다.
+- 피부에도 입자가 보이게: `grain visible on the skin` — 매끈한 디지털 피부가 되는 것을 막는다.
+- 더 레트로하게 원하면 추가: `slight light leak on one edge`, `faint dust specks`, `slightly soft focus at the frame edges`
+
+**필름 고르기 (이름 + 특징을 함께 쓴다)**
+
+| 느낌 | 필름 | 같이 쓰는 특징 |
+|---|---|---|
+| 낮·인물 피부, 부드럽고 자연스러운 | `Kodak Portra 400` | `warm natural skin tones, soft pastel highlights` |
+| 따뜻하고 빈티지한 감성 스냅 | `Kodak Gold 200` | `strong warm golden cast, saturated yellows and reds, nostalgic 90s snapshot feel` |
+| 초록빛·시원한 일상 | `Fujifilm Superia 400` | `slightly cool greens, punchy contrast, everyday snapshot feel` |
+| 맑고 파스텔한 | `Fujifilm Pro 400H` | `airy pastel tones, soft mint-green shadows` |
+| 밤·따뜻한 조명 | `CineStill 800T` | `strong red halation rings around every light source, cool tungsten-balanced shadows, heavy grain` |
+| 밤·영화 같은 | `Kodak Vision3 500T` | `cinematic tungsten tones, teal shadows, visible grain` |
+
+기본 추천: 낮은 **Kodak Gold 200** 또는 **Portra 400**, 밤은 **CineStill 800T**. Gold 200과 CineStill 800T가 필름 특징이 더 강하게 드러난다.
 
 아이폰 모드와 필름 모드의 표현(아이폰 기종, 렌즈 값)을 한 프롬프트에 섞지 않는다.
 
