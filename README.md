@@ -50,7 +50,7 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 | 디자인 | design-taste-frontend, image-to-code, web-design-guidelines, agent-browser |
 | 목소리 | VoiceStudio 앱 + 스킬 (Mac은 Apple Silicon 전용) |
 | 인스타그램 | instagram-agent-skill: `ig-reel`, `ig-caption`, `ig-carousel`, `ig-story`, `ig-viral` 등 13개 (문구 작성만, 자동 게시 없음) |
-| 숏폼 영상 (내 스킬) | `shorts-visual-identity` — 클립 분석·리서치로 시리즈 공통 비주얼 아이덴티티(VI.md)와 스타일 프레임 만들기 (고르는 곳에서만 멈춤) / `shorts-quick-edit` — 원본 하나로 한국어 자막 세로 쇼츠 (훅·컷·얼굴 크롭·자막·배경음악, 승인 후 렌더) / `shorts-style-library` — 레퍼런스 쇼츠를 프레임 단위로 분석해 부품 유형 카드·구현 레시피(가이드 폴더) 만들기 / `shorts-edit` — 스타일 가이드(레퍼런스 분석 결과)대로 처음부터 편집, 미리보기 승인 1번 / `shorts-rules` — 모든 숏폼 스킬의 공통 규칙 (자막 가독성·대비·소리·검수) |
+| 숏폼 영상 (내 스킬) | `shorts-visual-identity` — 클립 분석·리서치로 시리즈 공통 비주얼 아이덴티티(VI.md)와 스타일 프레임 만들기 (고르는 곳에서만 멈춤) / `shorts-from-long` — 긴 영상 하나에서 쇼츠 여러 편 (구간 찾기·점수·한 번에 승인 후 렌더) / `shorts-quick-edit` — 원본 하나로 한국어 자막 세로 쇼츠 (훅·컷·얼굴 크롭·자막·배경음악, 승인 후 렌더) / `shorts-style-library` — 레퍼런스 쇼츠를 프레임 단위로 분석해 부품 유형 카드·구현 레시피(가이드 폴더) 만들기 / `shorts-edit` — 스타일 가이드(레퍼런스 분석 결과)대로 처음부터 편집, 미리보기 승인 1번 / `shorts-rules` — 모든 숏폼 스킬의 공통 규칙 (자막 가독성·대비·소리·검수) |
 | 영상 분석 도구 | yt-dlp, WhisperX, demucs (전용 가상환경 `~/tools/video-analysis`, Windows는 `C:\tools\video-analysis`. 수 GB) |
 | 내가 만든 스킬 | `iphone-photo-prompt` — AI 티 없는 리얼 사진 프롬프트 작성. 아이폰 감성 / 필름 감성 / 둘 다 중 선택 |
 
