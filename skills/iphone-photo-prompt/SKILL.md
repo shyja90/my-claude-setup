@@ -45,7 +45,14 @@ description: 이미지 생성 프롬프트를 "아이폰으로 찍은 듯한" �
 
 이런 단어가 사용자 요청에 있으면, 아이폰 감성과 충돌한다고 짧게 알려 주고 빼거나 대체한다.
 
-## 3. 프롬프트 작성 순서
+## 3. 인물은 기본으로 한국인
+
+- 사람이 나오는 장면은 사용자가 따로 말하지 않으면 **항상 한국인**으로 쓴다: `a Korean woman in her mid-20s`, `a Korean man in his 30s`, `Korean friends` 처럼 국적과 나이대를 함께 적는다.
+- 자연스러운 한국 일상 느낌을 위해 `natural makeup`, 계절에 맞는 평범한 옷차림을 넣는다. 아이돌 화보 같은 과한 스타일링은 피한다.
+- 장소도 특별한 요청이 없으면 한국으로 잡는다: `Seoul neighborhood café (Seongsu-dong style)`, `Korean convenience store`, `Han River park`, `Korean apartment living room`, `Korean menu signs` 등.
+- 사용자가 다른 국적이나 장소를 말하면 그것을 따른다.
+
+## 4. 프롬프트 작성 순서
 
 1. **장면**: 누가/무엇이, 어디서, 무엇을 하는 순간인지 한 문장으로
 2. **카메라**: `shot on iPhone 16 Pro` + 화각(1x / 0.5x / 전면 / 인물 모드)
@@ -57,7 +64,7 @@ description: 이미지 생성 프롬프트를 "아이폰으로 찍은 듯한" �
 
 프롬프트는 기본적으로 **영어**로 쓴다(대부분의 모델이 영어를 더 잘 따른다). 사용자가 한국어 프롬프트를 원하면 한국어로 쓴다.
 
-## 4. 모델별 출력 형식
+## 5. 모델별 출력 형식
 
 사용자가 모델을 말하지 않으면 **자연어 버전**을 기본으로 주고, Midjourney 버전을 함께 준다.
 
@@ -77,7 +84,7 @@ candid iPhone photo, shot on iPhone 16 Pro, [장면], [빛], smart HDR, natural 
 Negative: professional photography, studio lighting, bokeh, cinematic, 8k, masterpiece, airbrushed skin, perfect skin, illustration, 3d render, oversaturated
 ```
 
-## 5. 상황별 프리셋
+## 6. 상황별 프리셋
 
 사용자가 상황만 말하면 아래에서 골라 장면에 맞게 채운다.
 
@@ -94,7 +101,7 @@ Negative: professional photography, studio lighting, bokeh, cinematic, 8k, maste
 | 인물 강조 | Portrait mode, soft digital background blur, slightly imperfect edge around hair |
 | 반려동물 | 1x, low angle at floor level, pet looking at camera, slight motion blur on tail |
 
-## 6. 답변 형식
+## 7. 답변 형식
 
 1. 완성된 프롬프트를 코드 블록으로 준다(바로 복사할 수 있게).
 2. 그 아래에 어떤 아이폰 요소를 넣었는지 한두 줄로 설명한다.
