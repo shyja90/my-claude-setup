@@ -50,7 +50,7 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 | 디자인 | design-taste-frontend, image-to-code, web-design-guidelines, agent-browser |
 | 목소리 | VoiceStudio 앱 + 스킬 (Mac은 Apple Silicon 전용) |
 | 인스타그램 | instagram-agent-skill: `ig-reel`, `ig-caption`, `ig-carousel`, `ig-story`, `ig-viral` 등 13개 (문구 작성만, 자동 게시 없음) |
-| 숏폼 영상 (내 스킬) | `shorts-quick-edit` — 원본 하나로 한국어 자막 세로 쇼츠 (훅·컷·얼굴 크롭·자막·배경음악, 승인 후 렌더) / `shorts-rules` — 모든 숏폼 스킬의 공통 규칙 (자막 가독성·대비·소리·검수) |
+| 숏폼 영상 (내 스킬) | `shorts-quick-edit` — 원본 하나로 한국어 자막 세로 쇼츠 (훅·컷·얼굴 크롭·자막·배경음악, 승인 후 렌더) / `shorts-edit` — 스타일 가이드(레퍼런스 분석 결과)대로 처음부터 편집, 미리보기 승인 1번 / `shorts-rules` — 모든 숏폼 스킬의 공통 규칙 (자막 가독성·대비·소리·검수) |
 | 내가 만든 스킬 | `iphone-photo-prompt` — AI 티 없는 리얼 사진 프롬프트 작성. 아이폰 감성 / 필름 감성 / 둘 다 중 선택 |
 
 ## 내가 만든 스킬 추가하기
