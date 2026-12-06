@@ -1,12 +1,19 @@
-﻿# ============================================================
+﻿﻿# ============================================================
 #  Claude Code 공통 스킬 설치 스크립트 (Windows)
-#  실행 (PowerShell):
+#
+#  설치 (PowerShell):
 #    powershell -ExecutionPolicy Bypass -File .\setup.ps1
-#  - 이미 설치된 항목은 건너뜁니다.
-#  - 중간에 하나가 실패해도 나머지는 계속 설치합니다.
-#  - 마지막에 성공/건너뜀/실패 목록을 보여 줍니다.
+#  업데이트:
+#    powershell -ExecutionPolicy Bypass -File .\setup.ps1 -Update
+#
+#  - 설치 모드: 이미 설치된 항목은 건너뜁니다.
+#  - 업데이트 모드: 설치된 항목도 모두 최신 버전으로 다시 받습니다.
+#    (스킬은 기존 폴더를 백업해 두고, 다시 받기에 실패하면 되돌립니다.)
+#  - 중간에 하나가 실패해도 나머지는 계속 진행합니다.
 #  - Tesseract 한국어 데이터 복사에는 관리자 권한이 필요할 수 있습니다.
 # ============================================================
+
+param([switch]$Update)
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -43,18 +50,47 @@ function Run($desc, [scriptblock]$block) {
   }
 }
 
-# winget 패키지 설치 ($id=winget ID, $cmd=설치 여부 확인용 명령)
+# winget 패키지 설치/업데이트 ($id=winget ID, $cmd=설치 여부 확인용 명령)
 function Winget-Install($name, $id, $cmd) {
-  if ($cmd -and (Has $cmd)) { Skip $name; return }
+  if ($cmd -and (Has $cmd)) {
+    if ($Update) {
+      Say "업데이트: $name"
+      winget upgrade --id $id -e --accept-source-agreements --accept-package-agreements --silent
+      # 이미 최신이면 winget이 0이 아닌 코드를 돌려주므로 실패로 치지 않음
+      Ok "업데이트 확인: $name"
+    } else { Skip $name }
+    return
+  }
   Run $name { winget install --id $id -e --accept-source-agreements --accept-package-agreements --silent }
   Refresh-Path
 }
 
-# 스킬 설치 (전역 ~/.claude/skills). $name=확인용 폴더 이름
+# 스킬 설치/업데이트 (전역 ~/.claude/skills). $name=확인용 폴더 이름
 function Add-Skill($name, [string[]]$skillArgs) {
-  if (Test-Path (Join-Path $SkillsDir $name)) { Skip "스킬: $name"; return }
-  Run "스킬: $name" { npx --yes skills@latest add @skillArgs -g -a claude-code -y }
+  $dir = Join-Path $SkillsDir $name
+  if ((Test-Path $dir) -and -not $Update) { Skip "스킬: $name"; return }
+
+  if (Test-Path $dir) {
+    # 업데이트: 기존 폴더를 백업 → 다시 받기 → 실패하면 복구
+    $bak = "$dir.bak-$PID"
+    Say "스킬 업데이트: $name"
+    Move-Item $dir $bak
+    $global:LASTEXITCODE = 0
+    npx --yes skills@latest add @skillArgs -g -a claude-code -y
+    if ($LASTEXITCODE -eq 0 -and (Test-Path $dir)) {
+      Remove-Item $bak -Recurse -Force
+      Ok "스킬 업데이트: $name"
+    } else {
+      if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
+      Move-Item $bak $dir
+      Fail "스킬 업데이트: $name (이전 버전으로 되돌림)"
+    }
+  } else {
+    Run "스킬: $name" { npx --yes skills@latest add @skillArgs -g -a claude-code -y }
+  }
 }
+
+if ($Update) { Write-Host "=== 업데이트 모드: 설치된 항목도 최신 버전으로 다시 받습니다 ===" -ForegroundColor Magenta }
 
 # ------------------------------------------------------------
 # 0) 사전 확인
@@ -79,7 +115,7 @@ Winget-Install "Tesseract" "UB-Mannheim.TesseractOCR" "tesseract"
 
 # Tesseract 한국어 데이터 (macOS의 tesseract-lang 대신)
 $tessdata = "C:\Program Files\Tesseract-OCR\tessdata"
-if (Test-Path (Join-Path $tessdata "kor.traineddata")) {
+if ((Test-Path (Join-Path $tessdata "kor.traineddata")) -and -not $Update) {
   Skip "Tesseract 한국어 데이터"
 } else {
   Run "Tesseract 한국어 데이터" {
@@ -96,7 +132,8 @@ if (-not (Has tesseract) -and (Test-Path "C:\Program Files\Tesseract-OCR\tessera
 
 # pipx + Whisper
 if (Has whisper) {
-  Skip "Whisper"
+  if ($Update) { Run "Whisper 업데이트" { python -m pipx upgrade openai-whisper } }
+  else { Skip "Whisper" }
 } else {
   Run "pipx" { python -m pip install --user --upgrade pipx; python -m pipx ensurepath }
   Refresh-Path
@@ -107,7 +144,13 @@ if (Has whisper) {
 # 2) 영상편집: HyperFrames (Claude Code 플러그인)
 # ------------------------------------------------------------
 if ((claude plugin list 2>$null) -match "hyperframes") {
-  Skip "플러그인: HyperFrames"
+  if ($Update) {
+    Run "플러그인 업데이트: HyperFrames" {
+      claude plugin marketplace update hyperframes 2>$null
+      $global:LASTEXITCODE = 0
+      claude plugin update hyperframes@hyperframes
+    }
+  } else { Skip "플러그인: HyperFrames" }
 } else {
   Run "플러그인: HyperFrames" {
     claude plugin marketplace add heygen-com/hyperframes 2>$null
@@ -129,25 +172,33 @@ Add-Skill "openverse-sfx" @("https://github.com/varnan-tech/opendirectory", "--s
 $Earshot = Join-Path $ToolsDir "earshot"
 $Py      = Join-Path $Earshot ".venv\Scripts\python.exe"
 
-Run "earshot 설치 (~\tools\earshot)" {
-  New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
-  if (Test-Path (Join-Path $Earshot ".git")) {
-    git -C $Earshot pull --ff-only
-    $global:LASTEXITCODE = 0
-  } else {
-    git clone https://github.com/Leonxlnx/earshot $Earshot
-    if ($LASTEXITCODE -ne 0) { throw "git clone 실패" }
+$earshotReady = $false
+if (Test-Path $Py) { & $Py -c "import earshot" 2>$null; $earshotReady = ($LASTEXITCODE -eq 0) }
+
+if ($earshotReady -and -not $Update) {
+  Skip "earshot"
+} else {
+  $label = if ($Update -and (Test-Path (Join-Path $Earshot ".git"))) { "earshot 업데이트" } else { "earshot 설치 (~\tools\earshot)" }
+  Run $label {
+    New-Item -ItemType Directory -Force -Path $ToolsDir | Out-Null
+    if (Test-Path (Join-Path $Earshot ".git")) {
+      git -C $Earshot pull --ff-only
+      if ($LASTEXITCODE -ne 0) { throw "git pull 실패" }
+    } else {
+      git clone https://github.com/Leonxlnx/earshot $Earshot
+      if ($LASTEXITCODE -ne 0) { throw "git clone 실패" }
+    }
+    if (-not (Test-Path $Py)) { python -m venv (Join-Path $Earshot ".venv") }
+    & $Py -m pip install --upgrade pip
+    & $Py -m pip install --upgrade torch --index-url https://download.pytorch.org/whl/cpu
+    if ($LASTEXITCODE -ne 0) { throw "torch 설치 실패" }
+    Push-Location $Earshot
+    try {
+      & $Py -m pip install --upgrade -e ".[mcp,llm,dev]"
+      if ($LASTEXITCODE -ne 0) { throw "earshot 설치 실패" }
+      & $Py -m earshot doctor --load
+    } finally { Pop-Location }
   }
-  if (-not (Test-Path $Py)) { python -m venv (Join-Path $Earshot ".venv") }
-  & $Py -m pip install --upgrade pip
-  & $Py -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-  if ($LASTEXITCODE -ne 0) { throw "torch 설치 실패" }
-  Push-Location $Earshot
-  try {
-    & $Py -m pip install -e ".[mcp,llm,dev]"
-    if ($LASTEXITCODE -ne 0) { throw "earshot 설치 실패" }
-    & $Py -m earshot doctor --load
-  } finally { Pop-Location }
 }
 
 claude mcp get earshot *> $null
@@ -168,9 +219,14 @@ Add-Skill "design-taste-frontend" @("https://github.com/Leonxlnx/taste-skill", "
 Add-Skill "image-to-code"         @("https://github.com/Leonxlnx/imagegen-skills", "--skill", "image-to-code", "--copy")
 Add-Skill "web-design-guidelines" @("vercel-labs/agent-skills", "--skill", "web-design-guidelines", "--copy")
 
-if (Has agent-browser) { Skip "agent-browser CLI" }
-else { Run "agent-browser CLI" { npm install -g agent-browser }; Refresh-Path }
-Run "agent-browser 브라우저 다운로드" { agent-browser install }
+if (Has agent-browser) {
+  if ($Update) { Run "agent-browser CLI 업데이트" { npm install -g agent-browser@latest } }
+  else { Skip "agent-browser CLI" }
+} else {
+  Run "agent-browser CLI" { npm install -g agent-browser }
+  Refresh-Path
+}
+Run "agent-browser 브라우저 확인/다운로드" { agent-browser install }
 Add-Skill "agent-browser" @("vercel-labs/agent-browser", "--copy")
 
 # ------------------------------------------------------------
@@ -180,22 +236,23 @@ Add-Skill "agent-browser" @("vercel-labs/agent-browser", "--copy")
 $vsInstalled = Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*", `
                                 "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
                Where-Object { $_.DisplayName -like "*VoiceStudio*" }
-if ($vsInstalled) {
+if ($vsInstalled -and -not $Update) {
   Skip "VoiceStudio 앱"
 } else {
-  Run "VoiceStudio 앱" { Invoke-RestMethod https://voicestudio.sh/install.ps1 | Invoke-Expression }
+  $label = if ($vsInstalled) { "VoiceStudio 앱 업데이트" } else { "VoiceStudio 앱" }
+  Run $label { Invoke-RestMethod https://voicestudio.sh/install.ps1 | Invoke-Expression }
 }
 Add-Skill "voicestudio" @("debpalash/VoiceStudio")
 
 # ------------------------------------------------------------
 # 결과 요약
 # ------------------------------------------------------------
-Write-Host "`n================ 설치 결과 ================"
+Write-Host "`n================ 결과 ================"
 Write-Host "성공 ($($OK.Count))"   -ForegroundColor Green;  $OK   | ForEach-Object { Write-Host "  ✔ $_" }
 Write-Host "건너뜀 ($($SKIP.Count))" -ForegroundColor Yellow; $SKIP | ForEach-Object { Write-Host "  ↷ $_" }
 Write-Host "실패 ($($FAIL.Count))" -ForegroundColor Red;    $FAIL | ForEach-Object { Write-Host "  ✘ $_" }
-Write-Host "==========================================="
+Write-Host "======================================"
 Write-Host "PowerShell 창과 Claude Code를 다시 연 뒤 /skills 로 목록을 확인하세요."
 if ($FAIL.Count -gt 0) {
-  Write-Host "실패한 항목은 문제를 해결한 뒤 이 스크립트를 다시 실행하면 그 항목만 설치됩니다."
+  Write-Host "실패한 항목은 문제를 해결한 뒤 이 스크립트를 다시 실행하면 그 항목만 다시 시도합니다."
 }

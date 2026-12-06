@@ -1,11 +1,24 @@
 #!/usr/bin/env bash
 # ============================================================
 #  Claude Code 공통 스킬 설치 스크립트 (macOS)
-#  실행:  bash setup.sh
-#  - 이미 설치된 항목은 건너뜁니다.
-#  - 중간에 하나가 실패해도 나머지는 계속 설치합니다.
+#
+#  설치:      bash setup.sh
+#  업데이트:  bash setup.sh --update
+#
+#  - 설치 모드: 이미 설치된 항목은 건너뜁니다.
+#  - 업데이트 모드: 설치된 항목도 모두 최신 버전으로 다시 받습니다.
+#    (스킬은 기존 폴더를 백업해 두고, 다시 받기에 실패하면 되돌립니다.)
+#  - 중간에 하나가 실패해도 나머지는 계속 진행합니다.
 #  - 마지막에 성공/건너뜀/실패 목록을 보여 줍니다.
 # ============================================================
+
+UPDATE=0
+case "$1" in
+  -u|--update) UPDATE=1 ;;
+  -h|--help)   sed -n '2,13p' "$0"; exit 0 ;;
+  "") ;;
+  *) echo "알 수 없는 옵션: $1  (사용법: bash setup.sh [--update])"; exit 1 ;;
+esac
 
 TOOLS_DIR="$HOME/tools"
 SKILLS_DIR="$HOME/.claude/skills"
@@ -24,14 +37,42 @@ run() {
   if "$@"; then ok "$desc"; else fail "$desc"; fi
 }
 
-# 스킬 설치 (전역 ~/.claude/skills). $1=확인용 폴더 이름, 나머지=skills add 인자
+# 스킬 설치/업데이트 (전역 ~/.claude/skills). $1=확인용 폴더 이름, 나머지=skills add 인자
 add_skill() {
   local name="$1"; shift
-  if [ -d "$SKILLS_DIR/$name" ]; then skip "스킬: $name"; return; fi
-  run "스킬: $name" npx --yes skills@latest add "$@" -g -a claude-code -y
+  local dir="$SKILLS_DIR/$name"
+  if [ -d "$dir" ] && [ $UPDATE -eq 0 ]; then skip "스킬: $name"; return; fi
+
+  if [ -d "$dir" ]; then
+    # 업데이트: 기존 폴더를 백업 → 다시 받기 → 실패하면 복구
+    local bak="$dir.bak-$$"
+    say "스킬 업데이트: $name"
+    mv "$dir" "$bak"
+    if npx --yes skills@latest add "$@" -g -a claude-code -y && [ -d "$dir" ]; then
+      rm -rf "$bak"; ok "스킬 업데이트: $name"
+    else
+      rm -rf "$dir"; mv "$bak" "$dir"
+      fail "스킬 업데이트: $name (이전 버전으로 되돌림)"
+    fi
+  else
+    run "스킬: $name" npx --yes skills@latest add "$@" -g -a claude-code -y
+  fi
+}
+
+# brew 패키지 설치/업데이트
+brew_pkg() {
+  local pkg="$1"
+  if brew list --formula "$pkg" >/dev/null 2>&1; then
+    if [ $UPDATE -eq 1 ]; then run "brew 업데이트: $pkg" brew upgrade "$pkg" || true
+    else skip "brew: $pkg"; fi
+  else
+    run "brew: $pkg" brew install "$pkg"
+  fi
 }
 
 has() { command -v "$1" >/dev/null 2>&1; }
+
+[ $UPDATE -eq 1 ] && echo "=== 업데이트 모드: 설치된 항목도 최신 버전으로 다시 받습니다 ==="
 
 # ------------------------------------------------------------
 # 0) 사전 준비: Homebrew, Claude Code
@@ -52,6 +93,8 @@ if ! has brew; then
   exit 1
 fi
 
+[ $UPDATE -eq 1 ] && { say "brew 목록 새로고침"; brew update >/dev/null 2>&1; }
+
 if ! has claude; then
   echo
   echo "⚠ Claude Code(claude 명령)를 찾지 못했습니다."
@@ -61,21 +104,29 @@ fi
 # ------------------------------------------------------------
 # 1) 기본 도구
 # ------------------------------------------------------------
-for pkg in ffmpeg tesseract tesseract-lang node git pipx; do
-  if brew list --formula "$pkg" >/dev/null 2>&1; then skip "brew: $pkg"
-  else run "brew: $pkg" brew install "$pkg"; fi
-done
+for pkg in ffmpeg tesseract tesseract-lang node git pipx; do brew_pkg "$pkg"; done
 pipx ensurepath >/dev/null 2>&1
 export PATH="$HOME/.local/bin:$PATH"
 
-if has whisper; then skip "Whisper"
-else run "Whisper (pipx)" pipx install openai-whisper; fi
+if has whisper; then
+  if [ $UPDATE -eq 1 ]; then run "Whisper 업데이트" pipx upgrade openai-whisper
+  else skip "Whisper"; fi
+else
+  run "Whisper (pipx)" pipx install openai-whisper
+fi
 
 # ------------------------------------------------------------
 # 2) 영상편집: HyperFrames (Claude Code 플러그인)
 # ------------------------------------------------------------
 if claude plugin list 2>/dev/null | grep -q "hyperframes"; then
-  skip "플러그인: HyperFrames"
+  if [ $UPDATE -eq 1 ]; then
+    say "플러그인 업데이트: HyperFrames"
+    claude plugin marketplace update hyperframes 2>/dev/null
+    if claude plugin update hyperframes@hyperframes; then ok "플러그인 업데이트: HyperFrames"
+    else fail "플러그인 업데이트: HyperFrames"; fi
+  else
+    skip "플러그인: HyperFrames"
+  fi
 else
   say "플러그인: HyperFrames"
   claude plugin marketplace add heygen-com/hyperframes 2>/dev/null
@@ -93,31 +144,37 @@ add_skill find-skills vercel-labs/skills --skill find-skills
 # ------------------------------------------------------------
 add_skill openverse-sfx https://github.com/varnan-tech/opendirectory --skill openverse-sfx
 
+EARSHOT_PY="$TOOLS_DIR/earshot/.venv/bin/python"
 install_earshot() {
   mkdir -p "$TOOLS_DIR" || return 1
   if [ -d "$TOOLS_DIR/earshot/.git" ]; then
-    git -C "$TOOLS_DIR/earshot" pull --ff-only || true
+    git -C "$TOOLS_DIR/earshot" pull --ff-only || return 1
   else
     git clone https://github.com/Leonxlnx/earshot "$TOOLS_DIR/earshot" || return 1
   fi
   cd "$TOOLS_DIR/earshot" || return 1
   [ -d .venv ] || python3 -m venv .venv || return 1
   .venv/bin/python -m pip install --upgrade pip || return 1
-  .venv/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu || return 1
-  .venv/bin/python -m pip install -e ".[mcp,llm,dev]" || return 1
+  .venv/bin/python -m pip install --upgrade torch --index-url https://download.pytorch.org/whl/cpu || return 1
+  .venv/bin/python -m pip install --upgrade -e ".[mcp,llm,dev]" || return 1
   .venv/bin/python -m earshot doctor --load
   local rc=$?
   cd "$HOME"
   return $rc
 }
-run "earshot 설치 (~/tools/earshot)" install_earshot
+if [ $UPDATE -eq 0 ] && [ -x "$EARSHOT_PY" ] && "$EARSHOT_PY" -c "import earshot" >/dev/null 2>&1; then
+  skip "earshot"
+elif [ $UPDATE -eq 1 ] && [ -d "$TOOLS_DIR/earshot/.git" ]; then
+  run "earshot 업데이트" install_earshot
+else
+  run "earshot 설치 (~/tools/earshot)" install_earshot
+fi
 
 if claude mcp get earshot >/dev/null 2>&1; then
   skip "MCP: earshot"
 else
   run "MCP: earshot 등록 (user scope)" \
-    claude mcp add earshot --scope user -e EARSHOT_THREADS=3 -- \
-      "$TOOLS_DIR/earshot/.venv/bin/python" -m earshot mcp
+    claude mcp add earshot --scope user -e EARSHOT_THREADS=3 -- "$EARSHOT_PY" -m earshot mcp
 fi
 
 add_skill earshot Leonxlnx/earshot
@@ -125,13 +182,17 @@ add_skill earshot Leonxlnx/earshot
 # ------------------------------------------------------------
 # 5) 디자인
 # ------------------------------------------------------------
-add_skill design-taste-frontend https://github.com/Leonxlnx/taste-skill    --skill design-taste-frontend --copy
+add_skill design-taste-frontend https://github.com/Leonxlnx/taste-skill      --skill design-taste-frontend --copy
 add_skill image-to-code         https://github.com/Leonxlnx/imagegen-skills --skill image-to-code --copy
 add_skill web-design-guidelines vercel-labs/agent-skills --skill web-design-guidelines --copy
 
-if has agent-browser; then skip "agent-browser CLI"
-else run "agent-browser CLI" npm install -g agent-browser; fi
-run "agent-browser 브라우저 다운로드" agent-browser install
+if has agent-browser; then
+  if [ $UPDATE -eq 1 ]; then run "agent-browser CLI 업데이트" npm install -g agent-browser@latest
+  else skip "agent-browser CLI"; fi
+else
+  run "agent-browser CLI" npm install -g agent-browser
+fi
+run "agent-browser 브라우저 확인/다운로드" agent-browser install
 add_skill agent-browser vercel-labs/agent-browser --copy
 
 # ------------------------------------------------------------
@@ -142,7 +203,8 @@ if [ "$(uname -m)" != "arm64" ]; then
   echo "  이 Mac은 Apple Silicon이 아니어서 VoiceStudio 설치를 건너뜁니다."
   SKIP+=("VoiceStudio (Intel Mac 미지원)")
 elif brew list --cask voicestudio >/dev/null 2>&1; then
-  skip "VoiceStudio 앱"
+  if [ $UPDATE -eq 1 ]; then run "VoiceStudio 앱 업데이트" brew upgrade --cask voicestudio || true
+  else skip "VoiceStudio 앱"; fi
 else
   say "VoiceStudio 앱"
   brew tap debpalash/tap
@@ -156,10 +218,10 @@ add_skill voicestudio debpalash/VoiceStudio
 # 결과 요약
 # ------------------------------------------------------------
 echo
-echo "================ 설치 결과 ================"
+echo "================ 결과 ================"
 printf "\033[32m성공 (%d)\033[0m\n" "${#OK[@]}";   for i in "${OK[@]}";   do echo "  ✔ $i"; done
 printf "\033[33m건너뜀 (%d)\033[0m\n" "${#SKIP[@]}"; for i in "${SKIP[@]}"; do echo "  ↷ $i"; done
 printf "\033[31m실패 (%d)\033[0m\n" "${#FAIL[@]}"; for i in "${FAIL[@]}"; do echo "  ✘ $i"; done
-echo "==========================================="
+echo "======================================"
 echo "Claude Code를 다시 시작한 뒤 /skills 로 목록을 확인하세요."
-[ ${#FAIL[@]} -eq 0 ] || echo "실패한 항목은 문제를 해결한 뒤 이 스크립트를 다시 실행하면 그 항목만 설치됩니다."
+[ ${#FAIL[@]} -eq 0 ] || echo "실패한 항목은 문제를 해결한 뒤 이 스크립트를 다시 실행하면 그 항목만 다시 시도합니다."
