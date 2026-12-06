@@ -216,6 +216,35 @@ fi
 add_skill voicestudio debpalash/VoiceStudio
 
 # ------------------------------------------------------------
+# 6-2) 인스타그램: instagram-agent-skill (ig-* 스킬 13개)
+#      릴스·캡션·캐러셀·스토리·DM 문구 작성. 자동 게시 없음, API 키 불필요.
+# ------------------------------------------------------------
+install_ig() {
+  local repo="$TOOLS_DIR/instagram-agent-skill"
+  mkdir -p "$TOOLS_DIR" "$SKILLS_DIR" || return 1
+  if [ -d "$repo/.git" ]; then
+    git -C "$repo" pull --ff-only || return 1
+  else
+    git clone https://github.com/Jakeschincariol/instagram-agent-skill.git "$repo" || return 1
+  fi
+  local src name
+  for src in "$repo"/skills/ig-*/; do
+    name="$(basename "$src")"
+    rm -rf "$SKILLS_DIR/$name" && cp -R "$src" "$SKILLS_DIR/$name" || return 1
+  done
+  # 모든 ig 스킬이 읽는 말투 프로필: 없을 때만 템플릿 복사 (작성한 내용 보존)
+  mkdir -p "$HOME/.claude/instagram"
+  if [ ! -f "$HOME/.claude/instagram/voice.md" ] && [ -f "$repo/templates/voice.md" ]; then
+    cp "$repo/templates/voice.md" "$HOME/.claude/instagram/voice.md"
+  fi
+}
+if [ -d "$SKILLS_DIR/ig-reel" ] && [ $UPDATE -eq 0 ]; then
+  skip "인스타그램 스킬 (ig-*)"
+else
+  run "인스타그램 스킬 (ig-* 13개)" install_ig
+fi
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills/ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------

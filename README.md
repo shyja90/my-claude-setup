@@ -49,6 +49,7 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 | 효과음 | openverse-sfx, earshot(MCP + 스킬) |
 | 디자인 | design-taste-frontend, image-to-code, web-design-guidelines, agent-browser |
 | 목소리 | VoiceStudio 앱 + 스킬 (Mac은 Apple Silicon 전용) |
+| 인스타그램 | instagram-agent-skill: `ig-reel`, `ig-caption`, `ig-carousel`, `ig-story`, `ig-viral` 등 13개 (문구 작성만, 자동 게시 없음) |
 | 내가 만든 스킬 | `iphone-photo-prompt` — AI 티 없는 리얼 사진 프롬프트 작성. 아이폰 감성 / 필름 감성 / 둘 다 중 선택 |
 
 ## 내가 만든 스킬 추가하기
@@ -59,4 +60,5 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 - 실패한 항목이 있어도 나머지는 계속 설치하고, 마지막에 결과를 보여 줍니다.
 - 스킬은 모두 `~/.claude/skills/`(전역)에 설치되어 모든 프로젝트에서 쓸 수 있습니다.
 - earshot은 `~/tools/earshot`에 설치되고, Claude Code에 MCP 서버로 등록됩니다.
+- 인스타그램 스킬의 말투 프로필은 `~/.claude/instagram/voice.md`에 생깁니다. 내 계정 말투로 채워 두면 모든 ig 스킬이 따라 씁니다.
 - VoiceStudio 기본 모델은 비상업용(CC-BY-NC) 라이선스입니다.

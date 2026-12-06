@@ -271,6 +271,45 @@ if ($vsInstalled -and -not $Update) {
 Add-Skill "voicestudio" @("debpalash/VoiceStudio")
 
 # ------------------------------------------------------------
+# 6-2) 인스타그램: instagram-agent-skill (ig-* 스킬 13개)
+#      릴스·캡션·캐러셀·스토리·DM 문구 작성. 자동 게시 없음, API 키 불필요.
+#      스킬의 파이썬 도구는 python3 명령으로 실행되므로 C:\tools\bin\python3.cmd 를 만들어 둔다.
+# ------------------------------------------------------------
+$IgRepo = Join-Path $ToolsDir "instagram-agent-skill"
+if ((Test-Path (Join-Path $SkillsDir "ig-reel")) -and -not $Update) {
+  Skip "인스타그램 스킬 (ig-*)"
+} else {
+  Run "인스타그램 스킬 (ig-* 13개)" {
+    New-Item -ItemType Directory -Force -Path $ToolsDir, $SkillsDir | Out-Null
+    if (Test-Path (Join-Path $IgRepo ".git")) {
+      git -C $IgRepo pull --ff-only
+      if ($LASTEXITCODE -ne 0) { throw "git pull 실패" }
+    } else {
+      git clone https://github.com/Jakeschincariol/instagram-agent-skill.git $IgRepo
+      if ($LASTEXITCODE -ne 0) { throw "git clone 실패" }
+    }
+    Get-ChildItem (Join-Path $IgRepo "skills") -Directory -Filter "ig-*" | ForEach-Object {
+      $dst = Join-Path $SkillsDir $_.Name
+      if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+      Copy-Item $_.FullName $dst -Recurse -ErrorAction Stop
+    }
+    # 모든 ig 스킬이 읽는 말투 프로필: 없을 때만 템플릿 복사 (작성한 내용 보존)
+    $igHome = Join-Path $HOME ".claude\instagram"
+    New-Item -ItemType Directory -Force -Path $igHome | Out-Null
+    $voice = Join-Path $igHome "voice.md"
+    $tpl = Join-Path $IgRepo "templates\voice.md"
+    if (-not (Test-Path $voice) -and (Test-Path $tpl)) { Copy-Item $tpl $voice }
+    # python3 명령 연결 (Windows용 Python에는 python3.exe가 없다)
+    New-Item -ItemType Directory -Force -Path "C:\tools\bin" | Out-Null
+    Set-Content "C:\tools\bin\python3.cmd" '@python %*' -Encoding ASCII
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    if ($userPath -notlike "*C:\tools\bin*") {
+      [Environment]::SetEnvironmentVariable("Path", "C:\tools\bin;$userPath", "User")
+    }
+  }
+}
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills\ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------
