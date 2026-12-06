@@ -20,6 +20,7 @@ case "$1" in
   *) echo "알 수 없는 옵션: $1  (사용법: bash setup.sh [--update])"; exit 1 ;;
 esac
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLS_DIR="$HOME/tools"
 SKILLS_DIR="$HOME/.claude/skills"
 
@@ -213,6 +214,24 @@ else
   else fail "VoiceStudio 앱"; fi
 fi
 add_skill voicestudio debpalash/VoiceStudio
+
+# ------------------------------------------------------------
+# 7) 내가 만든 스킬 (이 저장소의 skills/ 폴더)
+#    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
+# ------------------------------------------------------------
+mkdir -p "$SKILLS_DIR"
+for src in "$SCRIPT_DIR"/skills/*/; do
+  [ -f "$src/SKILL.md" ] || continue
+  name="$(basename "$src")"
+  dst="$SKILLS_DIR/$name"
+  if [ -d "$dst" ] && diff -rq "$src" "$dst" >/dev/null 2>&1; then
+    skip "내 스킬: $name"
+    continue
+  fi
+  say "내 스킬: $name"
+  rm -rf "$dst.tmp" && cp -R "$src" "$dst.tmp" && rm -rf "$dst" && mv "$dst.tmp" "$dst" \
+    && ok "내 스킬: $name" || fail "내 스킬: $name"
+done
 
 # ------------------------------------------------------------
 # 결과 요약

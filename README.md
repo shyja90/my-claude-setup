@@ -49,6 +49,12 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 | 효과음 | openverse-sfx, earshot(MCP + 스킬) |
 | 디자인 | design-taste-frontend, image-to-code, web-design-guidelines, agent-browser |
 | 목소리 | VoiceStudio 앱 + 스킬 (Mac은 Apple Silicon 전용) |
+| 내가 만든 스킬 | `iphone-photo-prompt` — 이미지 생성 프롬프트를 아이폰으로 찍은 듯한 자연스러운 사진 감성으로 작성 |
+
+## 내가 만든 스킬 추가하기
+
+`skills/<스킬이름>/SKILL.md` 형태로 폴더를 추가하면, 설치 스크립트가 자동으로 `~/.claude/skills/`에 복사합니다.
+내용이 바뀐 스킬은 `--update` 없이 실행해도 새 내용으로 덮어씁니다.
 
 - 실패한 항목이 있어도 나머지는 계속 설치하고, 마지막에 결과를 보여 줍니다.
 - 스킬은 모두 `~/.claude/skills/`(전역)에 설치되어 모든 프로젝트에서 쓸 수 있습니다.

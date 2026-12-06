@@ -245,6 +245,31 @@ if ($vsInstalled -and -not $Update) {
 Add-Skill "voicestudio" @("debpalash/VoiceStudio")
 
 # ------------------------------------------------------------
+# 7) 내가 만든 스킬 (이 저장소의 skills\ 폴더)
+#    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
+# ------------------------------------------------------------
+New-Item -ItemType Directory -Force -Path $SkillsDir | Out-Null
+$localSkills = Join-Path $PSScriptRoot "skills"
+if (Test-Path $localSkills) {
+  Get-ChildItem $localSkills -Directory | Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") } | ForEach-Object {
+    $name = $_.Name
+    $src  = $_.FullName
+    $dst  = Join-Path $SkillsDir $name
+    $same = $false
+    if (Test-Path (Join-Path $dst "SKILL.md")) {
+      $same = (Get-FileHash (Join-Path $src "SKILL.md")).Hash -eq (Get-FileHash (Join-Path $dst "SKILL.md")).Hash
+    }
+    if ($same) { Skip "내 스킬: $name" }
+    else {
+      Run "내 스킬: $name" {
+        if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+        Copy-Item $src $dst -Recurse -ErrorAction Stop
+      }
+    }
+  }
+}
+
+# ------------------------------------------------------------
 # 결과 요약
 # ------------------------------------------------------------
 Write-Host "`n================ 결과 ================"
