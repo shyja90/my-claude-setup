@@ -245,6 +245,31 @@ else
 fi
 
 # ------------------------------------------------------------
+# 6-3) 영상 분석 도구: yt-dlp, WhisperX, demucs (shorts-style-library · shorts-edit 용)
+#      ~/tools/video-analysis 전용 가상환경에 설치하고 ~/.local/bin 에 명령을 연결한다.
+#      WhisperX는 Python 3.13 이상을 지원하지 않아 python@3.11 을 쓴다.
+# ------------------------------------------------------------
+VA_DIR="$TOOLS_DIR/video-analysis"
+install_va() {
+  brew list --formula python@3.11 >/dev/null 2>&1 || brew install python@3.11 || return 1
+  local py="$(brew --prefix)/bin/python3.11"
+  [ -x "$py" ] || return 1
+  mkdir -p "$TOOLS_DIR" "$HOME/.local/bin" || return 1
+  [ -x "$VA_DIR/bin/python" ] || "$py" -m venv "$VA_DIR" || return 1
+  "$VA_DIR/bin/python" -m pip install --upgrade pip || return 1
+  "$VA_DIR/bin/python" -m pip install --upgrade yt-dlp whisperx demucs opencv-python-headless numpy || return 1
+  local c
+  for c in yt-dlp whisperx demucs; do
+    ln -sf "$VA_DIR/bin/$c" "$HOME/.local/bin/$c" || return 1
+  done
+}
+if [ -x "$VA_DIR/bin/whisperx" ] && [ $UPDATE -eq 0 ]; then
+  skip "영상 분석 도구 (yt-dlp, WhisperX, demucs)"
+else
+  run "영상 분석 도구 (yt-dlp, WhisperX, demucs) — 수 GB, 오래 걸림" install_va
+fi
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills/ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------

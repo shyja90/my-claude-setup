@@ -310,6 +310,40 @@ if ((Test-Path (Join-Path $SkillsDir "ig-reel")) -and -not $Update) {
 }
 
 # ------------------------------------------------------------
+# 6-3) 영상 분석 도구: yt-dlp, WhisperX, demucs (shorts-style-library · shorts-edit 용)
+#      C:\tools\video-analysis 전용 가상환경 + C:\tools\bin 의 .cmd 연결.
+#      NVIDIA 그래픽카드가 있으면 CUDA용 torch를 먼저 설치해 GPU로 돌린다.
+# ------------------------------------------------------------
+$VaDir = "C:\tools\video-analysis"
+$VaPy  = Join-Path $VaDir "Scripts\python.exe"
+if ((Test-Path (Join-Path $VaDir "Scripts\whisperx.exe")) -and -not $Update) {
+  Skip "영상 분석 도구 (yt-dlp, WhisperX, demucs)"
+} else {
+  Run "영상 분석 도구 (yt-dlp, WhisperX, demucs) — 수 GB, 오래 걸림" {
+    if (-not (Test-Path $VaPy)) {
+      python -m venv $VaDir
+      if ($LASTEXITCODE -ne 0) { throw "가상환경 생성 실패" }
+    }
+    & $VaPy -m pip install --upgrade pip
+    if (Has nvidia-smi) {
+      Write-Host "    NVIDIA GPU 감지 → CUDA용 torch 설치" -ForegroundColor DarkGray
+      & $VaPy -m pip install --upgrade torch torchaudio --index-url https://download.pytorch.org/whl/cu124
+      if ($LASTEXITCODE -ne 0) { Write-Host "    CUDA torch 설치 실패 → CPU용으로 계속" -ForegroundColor DarkGray }
+    }
+    & $VaPy -m pip install --upgrade yt-dlp whisperx demucs opencv-python-headless numpy
+    if ($LASTEXITCODE -ne 0) { throw "분석 도구 설치 실패" }
+    New-Item -ItemType Directory -Force -Path "C:\tools\bin" | Out-Null
+    foreach ($c in @("yt-dlp", "whisperx", "demucs")) {
+      Set-Content "C:\tools\bin\$c.cmd" "@`"$VaDir\Scripts\$c.exe`" %*" -Encoding ASCII
+    }
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    if ($userPath -notlike "*C:\tools\bin*") {
+      [Environment]::SetEnvironmentVariable("Path", "C:\tools\bin;$userPath", "User")
+    }
+  }
+}
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills\ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------
