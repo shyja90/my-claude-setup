@@ -53,6 +53,7 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 | 숏폼 영상 (내 스킬) | `shorts-visual-identity` — 클립 분석·리서치로 시리즈 공통 비주얼 아이덴티티(VI.md)와 스타일 프레임 만들기 (고르는 곳에서만 멈춤) / `shorts-from-long` — 긴 영상 하나에서 쇼츠 여러 편 (구간 찾기·점수·한 번에 승인 후 렌더) / `shorts-quick-edit` — 원본 하나로 한국어 자막 세로 쇼츠 (훅·컷·얼굴 크롭·자막·배경음악, 승인 후 렌더) / `shorts-style-library` — 레퍼런스 쇼츠를 프레임 단위로 분석해 부품 유형 카드·구현 레시피(가이드 폴더) 만들기 / `shorts-edit` — 스타일 가이드(레퍼런스 분석 결과)대로 처음부터 편집, 미리보기 승인 1번 / `shorts-rules` — 모든 숏폼 스킬의 공통 규칙 (자막 가독성·대비·소리·검수) |
 | 영상 분석 도구 | yt-dlp, WhisperX, demucs (전용 가상환경 `~/tools/video-analysis`, Windows는 `C:\tools\video-analysis`. 수 GB) |
 | 받아쓰기 | `cohere-transcribe` — Cohere Transcribe 2로 영상·음성을 내 컴퓨터에서 받아쓰기. 낱말 시각 JSON·SRT·텍스트 출력, 한국어 포함 14개 언어 (전용 가상환경 `~/tools/cohere-transcribe`, Windows는 `C:\tools\cohere-transcribe`. 수 GB) |
+| 3D | Blender + `blender-3d` — 스크립트로 3D 장면을 만들어 PNG·MP4·투명 배경 MOV로 렌더. 한글 3D 글자, 쇼츠용 세로 소재 |
 | 내가 만든 스킬 | `iphone-photo-prompt` — AI 티 없는 리얼 사진 프롬프트 작성. 아이폰 감성 / 필름 감성 / 둘 다 중 선택 |
 
 ## 내가 만든 스킬 추가하기

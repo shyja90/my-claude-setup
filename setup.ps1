@@ -398,6 +398,34 @@ if ((Test-Path $CtReady) -and -not $Update) {
 }
 
 # ------------------------------------------------------------
+# 6-5) 3D: Blender (blender-3d 스킬용)
+#      Blender는 PATH에 등록되지 않으므로 C:\tools\bin\blender.cmd 로 연결한다.
+#      설치할 때 Windows 관리자 권한 확인 창이 뜰 수 있다.
+# ------------------------------------------------------------
+function Find-Blender {
+  Get-ChildItem "$env:ProgramFiles\Blender Foundation\*\blender.exe" -ErrorAction SilentlyContinue |
+    Sort-Object { [version](($_.Directory.Name -replace '[^\d.]', '') -replace '^(\d+)$', '$1.0') } | Select-Object -Last 1
+}
+if ((Find-Blender) -and -not $Update) {
+  Skip "Blender"
+} elseif (Find-Blender) {
+  Say "업데이트: Blender"
+  winget upgrade --id BlenderFoundation.Blender -e --accept-source-agreements --accept-package-agreements --silent
+  Ok "업데이트 확인: Blender"
+} else {
+  Run "Blender" { winget install --id BlenderFoundation.Blender -e --accept-source-agreements --accept-package-agreements --silent }
+}
+$blenderExe = Find-Blender
+if ($blenderExe) {
+  New-Item -ItemType Directory -Force -Path "C:\tools\bin" | Out-Null
+  Set-Content "C:\tools\bin\blender.cmd" "@`"$($blenderExe.FullName)`" %*" -Encoding ASCII
+  $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+  if ($userPath -notlike "*C:\tools\bin*") {
+    [Environment]::SetEnvironmentVariable("Path", "C:\tools\bin;$userPath", "User")
+  }
+}
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills\ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------
@@ -410,7 +438,10 @@ if (Test-Path $localSkills) {
     $dst  = Join-Path $SkillsDir $name
     $same = $false
     if (Test-Path (Join-Path $dst "SKILL.md")) {
-      $same = (Get-FileHash (Join-Path $src "SKILL.md")).Hash -eq (Get-FileHash (Join-Path $dst "SKILL.md")).Hash
+      # SKILL.md뿐 아니라 scripts 등 모든 파일을 비교한다 (실행하며 생기는 __pycache__는 제외)
+      $sig = { param($d) (Get-ChildItem $d -Recurse -File | Where-Object { $_.FullName -notlike "*__pycache__*" } |
+        ForEach-Object { $_.FullName.Substring($d.Length) + "=" + (Get-FileHash $_.FullName).Hash } | Sort-Object) -join "|" }
+      $same = (& $sig $src) -eq (& $sig $dst)
     }
     if ($same) { Skip "내 스킬: $name" }
     else {

@@ -300,6 +300,21 @@ else
 fi
 
 # ------------------------------------------------------------
+# 6-5) 3D: Blender (blender-3d 스킬용)
+# ------------------------------------------------------------
+if [ -d "/Applications/Blender.app" ] || brew list --cask blender >/dev/null 2>&1; then
+  if [ $UPDATE -eq 1 ] && brew list --cask blender >/dev/null 2>&1; then run "Blender 업데이트" brew upgrade --cask blender || true
+  else skip "Blender"; fi
+else
+  run "Blender" brew install --cask blender
+fi
+if ! has blender && [ -x "/Applications/Blender.app/Contents/MacOS/Blender" ]; then
+  mkdir -p "$HOME/.local/bin"
+  printf '#!/bin/sh\nexec /Applications/Blender.app/Contents/MacOS/Blender "$@"\n' > "$HOME/.local/bin/blender"
+  chmod +x "$HOME/.local/bin/blender"
+fi
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills/ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------
