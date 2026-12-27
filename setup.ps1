@@ -344,6 +344,60 @@ if ((Test-Path (Join-Path $VaDir "Scripts\whisperx.exe")) -and -not $Update) {
 }
 
 # ------------------------------------------------------------
+# 6-4) 받아쓰기: Cohere Transcribe 2 (cohere-transcribe 스킬용)
+#      C:\tools\cohere-transcribe 전용 가상환경 + C:\tools\bin\cohere-transcribe.cmd
+#      WhisperX와 라이브러리 버전이 부딪히지 않도록 따로 설치한다. 모델도 이때 내려받는다.
+#      GPU용 torch는 cu128 → cu126(예전 그래픽카드) 순서로 실제 연산까지 확인하고, 안 되면 CPU용을 쓴다.
+# ------------------------------------------------------------
+$CtDir   = "C:\tools\cohere-transcribe"
+$CtPy    = Join-Path $CtDir "Scripts\python.exe"
+$CtApp   = Join-Path $CtDir "cohere_transcribe.py"
+$CtReady = Join-Path $CtDir ".ready"
+$CtSrc   = Join-Path $PSScriptRoot "skills\cohere-transcribe\scripts\cohere_transcribe.py"
+if ((Test-Path $CtReady) -and -not $Update) {
+  Copy-Item $CtSrc $CtApp -Force
+  Skip "받아쓰기 (Cohere Transcribe 2)"
+} else {
+  Run "받아쓰기 (Cohere Transcribe 2) — 수 GB, 오래 걸림" {
+    Remove-Item $CtReady -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path $CtPy)) {
+      python -m venv $CtDir
+      if ($LASTEXITCODE -ne 0) { throw "가상환경 생성 실패" }
+    }
+    & $CtPy -c "import sys; sys.exit(sys.version_info < (3, 11))"
+    if ($LASTEXITCODE -ne 0) { throw "Python 3.11 이상이 필요합니다" }
+    & $CtPy -m pip install --upgrade pip
+    $gpu = $false
+    if (Has nvidia-smi) {
+      foreach ($cu in @("cu128", "cu126")) {
+        Write-Host "    NVIDIA GPU 감지 → $cu torch 설치" -ForegroundColor DarkGray
+        & $CtPy -m pip install --upgrade "torch==2.11.0+$cu" "torchaudio==2.11.0+$cu" --extra-index-url "https://download.pytorch.org/whl/$cu"
+        if ($LASTEXITCODE -ne 0) { continue }
+        & $CtPy -c "import torch; x = torch.ones(8, 8, device='cuda'); (x @ x).sum().item()"
+        if ($LASTEXITCODE -eq 0) { $gpu = $true; break }
+      }
+      if (-not $gpu) { Write-Host "    GPU를 쓸 수 없어 CPU용으로 계속" -ForegroundColor DarkGray }
+    }
+    if (-not $gpu) {
+      & $CtPy -m pip install --upgrade "torch==2.11.0" "torchaudio==2.11.0" --index-url https://download.pytorch.org/whl/cpu
+      if ($LASTEXITCODE -ne 0) { throw "torch 설치 실패" }
+    }
+    & $CtPy -m pip install --upgrade "transformers[torch,audio]>=5.27.0"
+    if ($LASTEXITCODE -ne 0) { throw "transformers 설치 실패" }
+    Copy-Item $CtSrc $CtApp -Force -ErrorAction Stop
+    New-Item -ItemType Directory -Force -Path "C:\tools\bin" | Out-Null
+    Set-Content "C:\tools\bin\cohere-transcribe.cmd" "@`"$CtPy`" `"$CtApp`" %*" -Encoding ASCII
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    if ($userPath -notlike "*C:\tools\bin*") {
+      [Environment]::SetEnvironmentVariable("Path", "C:\tools\bin;$userPath", "User")
+    }
+    & $CtPy $CtApp --check
+    if ($LASTEXITCODE -ne 0) { throw "모델 내려받기·확인 실패" }
+    New-Item -ItemType File -Force -Path $CtReady | Out-Null
+  }
+}
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills\ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------

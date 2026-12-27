@@ -270,6 +270,36 @@ else
 fi
 
 # ------------------------------------------------------------
+# 6-4) 받아쓰기: Cohere Transcribe 2 (cohere-transcribe 스킬용)
+#      ~/tools/cohere-transcribe 전용 가상환경 + ~/.local/bin/cohere-transcribe 명령.
+#      WhisperX와 라이브러리 버전이 부딪히지 않도록 따로 설치한다. 모델도 이때 내려받는다.
+# ------------------------------------------------------------
+CT_DIR="$TOOLS_DIR/cohere-transcribe"
+CT_SRC="$SCRIPT_DIR/skills/cohere-transcribe/scripts/cohere_transcribe.py"
+install_ct() {
+  brew list --formula python@3.11 >/dev/null 2>&1 || brew install python@3.11 || return 1
+  local py="$(brew --prefix)/bin/python3.11"
+  [ -x "$py" ] || return 1
+  mkdir -p "$TOOLS_DIR" "$HOME/.local/bin" || return 1
+  rm -f "$CT_DIR/.ready"
+  [ -x "$CT_DIR/bin/python" ] || "$py" -m venv "$CT_DIR" || return 1
+  "$CT_DIR/bin/python" -m pip install --upgrade pip || return 1
+  "$CT_DIR/bin/python" -m pip install torch==2.11.0 torchaudio==2.11.0 || return 1
+  "$CT_DIR/bin/python" -m pip install --upgrade "transformers[torch,audio]>=5.27.0" || return 1
+  cp "$CT_SRC" "$CT_DIR/cohere_transcribe.py" || return 1
+  printf '#!/bin/sh\nexec "%s" "%s" "$@"\n' "$CT_DIR/bin/python" "$CT_DIR/cohere_transcribe.py" > "$HOME/.local/bin/cohere-transcribe" || return 1
+  chmod +x "$HOME/.local/bin/cohere-transcribe" || return 1
+  "$HOME/.local/bin/cohere-transcribe" --check || return 1
+  touch "$CT_DIR/.ready"
+}
+if [ -f "$CT_DIR/.ready" ] && [ $UPDATE -eq 0 ]; then
+  cp "$CT_SRC" "$CT_DIR/cohere_transcribe.py"
+  skip "받아쓰기 (Cohere Transcribe 2)"
+else
+  run "받아쓰기 (Cohere Transcribe 2) — 수 GB, 오래 걸림" install_ct
+fi
+
+# ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills/ 폴더)
 #    여기 있는 스킬은 내 저장소에서 관리하므로, 실행할 때마다 최신 내용으로 덮어씁니다.
 # ------------------------------------------------------------
