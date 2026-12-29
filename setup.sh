@@ -257,7 +257,7 @@ install_va() {
   mkdir -p "$TOOLS_DIR" "$HOME/.local/bin" || return 1
   [ -x "$VA_DIR/bin/python" ] || "$py" -m venv "$VA_DIR" || return 1
   "$VA_DIR/bin/python" -m pip install --upgrade pip || return 1
-  "$VA_DIR/bin/python" -m pip install --upgrade yt-dlp whisperx demucs opencv-python-headless numpy || return 1
+  "$VA_DIR/bin/python" -m pip install --upgrade "yt-dlp[default]" whisperx demucs opencv-python-headless numpy || return 1
   local c
   for c in yt-dlp whisperx demucs; do
     ln -sf "$VA_DIR/bin/$c" "$HOME/.local/bin/$c" || return 1
@@ -313,6 +313,33 @@ if ! has blender && [ -x "/Applications/Blender.app/Contents/MacOS/Blender" ]; t
   printf '#!/bin/sh\nexec /Applications/Blender.app/Contents/MacOS/Blender "$@"\n' > "$HOME/.local/bin/blender"
   chmod +x "$HOME/.local/bin/blender"
 fi
+
+# ------------------------------------------------------------
+# 6-6) 유튜브·디자인 레퍼런스
+#      youtube-outliers: 채널 평균보다 크게 터진 영상 찾기 / yt-reference-search: 연출 기법별 영상 찾기
+#      watch: 영상 화면·자막 분석 / find-references: 썸네일·디자인 레퍼런스 모으기
+#      최신 yt-dlp는 유튜브에서 deno가 필요하다.
+# ------------------------------------------------------------
+brew_pkg deno
+has yt-dlp || brew_pkg yt-dlp
+
+# 플러그인 설치/업데이트. $1=플러그인 $2=마켓플레이스 이름 $3=GitHub 저장소
+add_plugin() {
+  local id="$1@$2"
+  if claude plugin list 2>/dev/null | grep -qF "$id"; then
+    if [ $UPDATE -eq 1 ]; then
+      claude plugin marketplace update "$2" 2>/dev/null
+      run "플러그인 업데이트: $1" claude plugin update "$id"
+    else skip "플러그인: $1"; fi
+  else
+    claude plugin marketplace add "$3" 2>/dev/null
+    run "플러그인: $1" claude plugin install "$id"
+  fi
+}
+add_plugin watch claude-video bradautomates/claude-video
+add_plugin yt-reference-search yt-reference-search dljake/yt-reference-search
+add_skill youtube-outliers ravsau/youtuber-skills --skill youtube-outliers --copy
+add_skill find-references ibelick/skills --skill find-references --copy
 
 # ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills/ 폴더)

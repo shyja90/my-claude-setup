@@ -330,7 +330,7 @@ if ((Test-Path (Join-Path $VaDir "Scripts\whisperx.exe")) -and -not $Update) {
       & $VaPy -m pip install --upgrade torch torchaudio --index-url https://download.pytorch.org/whl/cu124
       if ($LASTEXITCODE -ne 0) { Write-Host "    CUDA torch 설치 실패 → CPU용으로 계속" -ForegroundColor DarkGray }
     }
-    & $VaPy -m pip install --upgrade yt-dlp whisperx demucs opencv-python-headless numpy
+    & $VaPy -m pip install --upgrade "yt-dlp[default]" whisperx demucs opencv-python-headless numpy
     if ($LASTEXITCODE -ne 0) { throw "분석 도구 설치 실패" }
     New-Item -ItemType Directory -Force -Path "C:\tools\bin" | Out-Null
     foreach ($c in @("yt-dlp", "whisperx", "demucs")) {
@@ -424,6 +424,40 @@ if ($blenderExe) {
     [Environment]::SetEnvironmentVariable("Path", "C:\tools\bin;$userPath", "User")
   }
 }
+
+# ------------------------------------------------------------
+# 6-6) 유튜브·디자인 레퍼런스
+#      youtube-outliers: 채널 평균보다 크게 터진 영상 찾기 / yt-reference-search: 연출 기법별 영상 찾기
+#      watch: 영상 화면·자막 분석 / find-references: 썸네일·디자인 레퍼런스 모으기
+#      최신 yt-dlp는 유튜브에서 deno가 필요하다. 또 yt-reference-search는 yt-dlp.cmd를 실행하지 못해
+#      6-3의 yt-dlp와 별도로 yt-dlp.exe가 있어야 한다.
+# ------------------------------------------------------------
+Winget-Install "Deno"         "DenoLand.Deno"  "deno"
+Winget-Install "yt-dlp (exe)" "yt-dlp.yt-dlp"  "yt-dlp.exe"
+
+# 플러그인 설치/업데이트. $name=플러그인, $market=마켓플레이스 이름, $repo=GitHub 저장소
+function Add-Plugin($name, $market, $repo) {
+  $id = "$name@$market"
+  if ((claude plugin list 2>$null) -match [regex]::Escape($id)) {
+    if ($Update) {
+      Run "플러그인 업데이트: $name" {
+        claude plugin marketplace update $market 2>$null
+        $global:LASTEXITCODE = 0
+        claude plugin update $id
+      }
+    } else { Skip "플러그인: $name" }
+  } else {
+    Run "플러그인: $name" {
+      claude plugin marketplace add $repo 2>$null
+      $global:LASTEXITCODE = 0
+      claude plugin install $id
+    }
+  }
+}
+Add-Plugin "watch" "claude-video" "bradautomates/claude-video"
+Add-Plugin "yt-reference-search" "yt-reference-search" "dljake/yt-reference-search"
+Add-Skill "youtube-outliers" @("ravsau/youtuber-skills", "--skill", "youtube-outliers", "--copy")
+Add-Skill "find-references"  @("ibelick/skills", "--skill", "find-references", "--copy")
 
 # ------------------------------------------------------------
 # 7) 내가 만든 스킬 (이 저장소의 skills\ 폴더)

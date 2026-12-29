@@ -54,6 +54,7 @@ cd $HOME\my-claude-setup; git pull; powershell -ExecutionPolicy Bypass -File .\s
 | 영상 분석 도구 | yt-dlp, WhisperX, demucs (전용 가상환경 `~/tools/video-analysis`, Windows는 `C:\tools\video-analysis`. 수 GB) |
 | 받아쓰기 | `cohere-transcribe` — Cohere Transcribe 2로 영상·음성을 내 컴퓨터에서 받아쓰기. 낱말 시각 JSON·SRT·텍스트 출력, 한국어 포함 14개 언어 (전용 가상환경 `~/tools/cohere-transcribe`, Windows는 `C:\tools\cohere-transcribe`. 수 GB) |
 | 3D | Blender + `blender-3d` — 스크립트로 3D 장면을 만들어 PNG·MP4·투명 배경 MOV로 렌더. 한글 3D 글자, 쇼츠용 세로 소재 |
+| 레퍼런스 찾기·분석 | `youtube-outliers` — 채널 평균보다 크게 터진 영상 찾기 / `yt-reference-search` — 연출 기법별 영상 레퍼런스 찾기(쇼츠는 "세로 영상만"이라고 말하기) / `/watch:watch` — 영상 링크의 화면·자막 분석 / `find-references` — 썸네일·디자인 레퍼런스 모으기 |
 | 내가 만든 스킬 | `iphone-photo-prompt` — AI 티 없는 리얼 사진 프롬프트 작성. 아이폰 감성 / 필름 감성 / 둘 다 중 선택 |
 
 ## 내가 만든 스킬 추가하기
